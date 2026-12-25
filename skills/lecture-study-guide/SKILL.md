@@ -14,8 +14,9 @@ Progress:
 - [ ] 3. Detect the format
 - [ ] 4. Extract slides if needed
 - [ ] 5. Translate the content
-- [ ] 6. Build with multi-page-pdf
-- [ ] 7. Run the checks and inspect every page
+- [ ] 6. Pass the McKinsey gate
+- [ ] 7. Build with multi-page-pdf
+- [ ] 8. Run the checks and inspect every page
 
 ## 1. Confirm inputs
 
@@ -80,9 +81,24 @@ The source was made for someone else. Replace its frame.
 - Multiple audiences get one shared frame.
 - Give credit to the source author by name and link.
 
-## 6. Build
+## 6. McKinsey gate
 
-Load `multi-page-pdf` and follow it. Use its helpers, validation, and stop rules.
+Do not build until every check passes.
+
+- **One governing message:** the lecture's main takeaway for this reader, in one sentence near the top of page 1.
+- **Answer first:** each section opens with its takeaway, then the explanation and examples.
+- **One message per section or slide.**
+- **Titles that state the insight:** "Motivation Theories" fails. "Fair treatment drives effort more than pay alone" passes, if the lecture says so. For exam prep, keep the instructor's term in the title so it can be found: "Equity theory: people compare their rewards with others'."
+- **At most 8 content elements per page.** A slide image counts as one.
+- **One frame:** the same reader and purpose throughout.
+
+Never change a definition, or state a claim the lecture did not make, to get a stronger title. Glossaries and slide captions may keep plain labels.
+
+Show `MCKINSEY GATE: PASS or FAIL` with the governing message and any fixes. After 2 revision rounds, show the user the conflict and ask.
+
+## 7. Build
+
+Load `multi-page-pdf` and follow it. Use its helpers, validation, and stop rules. The gate above replaces the one in that skill, so do not run both.
 
 - Slide image: 6.5 inches wide at 16:9 is about 3.66 inches tall. Keep each slide section in `KeepTogether`.
 - Use `<b>` for key terms in commentary.

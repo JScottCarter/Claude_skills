@@ -13,7 +13,7 @@ Progress:
 - [ ] 2. Research the source
 - [ ] 3. Write the Reader Brief
 - [ ] 4. Translate the content
-- [ ] 5. Pass the executive standards
+- [ ] 5. Pass the McKinsey gate
 - [ ] 6. Build with the engine
 - [ ] 7. Run the checks and inspect the image
 
@@ -58,18 +58,35 @@ The source was made for someone else. Replace its frame.
 - Multiple audiences get one shared frame.
 - Give credit to the source author by name and link.
 
-## 5. Executive standards
+## 5. McKinsey gate
 
-Check these before building. Revise the content, not the checklist.
+Do not build until every check passes. Revise the content, not the checklist.
 
 - **One governing message:** one conclusion, 12 words or fewer, in the headline.
 - **Answer first:** conclusion, then support, then implications.
-- **Titles that say something:** the reader can act on or disagree with each title. "Overview of AI Agents" fails. "Safety checks come before any action" passes.
+- **Titles that state the insight:** every title answers "so what," not "what is." Test: can the reader act on or disagree with it? If not, rewrite it.
 - **At most 8 content elements:** each card, column, row group, or callout counts as one.
+- **Placement follows importance:** the most important content sits top left, the least important bottom right.
+- **Clear type order:** headline, section titles, body, footnote, with no inversions. The engine sets the sizes and keeps the headline at 18pt or larger.
 - **One frame:** no mixed messages.
 - **Every section serves the one-sentence goal:** otherwise cut it.
 
-Run at most 2 revision rounds. If a standard still fails, show the user the conflict and ask.
+| Describes the topic (fail) | States the insight (pass) |
+|---|---|
+| "What Is an AI Agent?" | "AI acts on its own, and you set the rules" |
+| "Words Your Kid Uses" | "Six words unlock every conversation" |
+| "The Foundation" | "Safety checks come before any action" |
+| "Memory and Honesty" | "The AI tracks every word and decision" |
+
+Show the result before building:
+
+```
+MCKINSEY GATE: PASS or FAIL
+Governing message: "[the one conclusion]"
+Blocking issues: [check]: [problem] -> [correction], or none
+```
+
+On FAIL, correct the content and run the gate again. Run at most 2 revision rounds. If a check still fails, show the user the conflict and ask.
 
 ## 6. Build with the engine
 
@@ -113,10 +130,10 @@ It checks the page count and that every word is on the page, then saves a PNG. L
 ## Gotchas
 
 - Text extraction shows text even when it renders badly. Only the check and the image count.
-- Long headlines fail. Shorten the headline, do not wrap it.
+- The headline takes one line, or two balanced lines if it is long. If it fails at 18pt on two lines, shorten it.
 - A quote must be verified against the source. Otherwise paraphrase without quotation marks.
 - Fonts are built-in Helvetica, so characters outside Latin-1 may not render. Replace them or register a TTF font.
 
 ## Report
 
-Give the file, governing message, audience, intent, what was reframed or cut, page count, and fill percentage.
+Give the file, gate result, governing message, audience, intent, what was reframed or cut, page count, and fill percentage.

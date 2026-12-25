@@ -37,12 +37,19 @@ class Page:
 def hero(title, sub):
     def sec(p, y):
         # Fit the size that is actually drawn: p.text multiplies by the page scale p.k, so divide it back out.
-        # 41 leaves 1pt spare for rounding. Below 14pt the headline stops reading as a headline.
-        n = next((n for n in range(int(24 * p.k), 13, -1) if sw(title, 'Helvetica-Bold', n) <= PW - 41), None)
-        z = n / p.k if n else None
-        if z is None: raise LayoutError(f'Headline too long for one line: "{title}"')
+        # 41 leaves 1pt spare for rounding. 18pt is the smallest headline the McKinsey gate allows.
+        # One line if it fits, otherwise two balanced lines so no word is left alone.
+        ws = title.split()
+        two = min(([' '.join(ws[:i]), ' '.join(ws[i:])] for i in range(1, len(ws))),
+                  key=lambda ls: max(sw(l, 'Helvetica-Bold', 18) for l in ls), default=[title])
+        fit = lambda ls: next((n for n in range(int(24 * p.k), 17, -1)
+                               if all(sw(l, 'Helvetica-Bold', n) <= PW - 41 for l in ls)), None)
+        lines, n = next(((ls, fit(ls)) for ls in ([title], two) if fit(ls)), (None, None))
+        if n is None: raise LayoutError(f'Headline too long for two lines at 18pt: "{title}"')
+        z = n / p.k
         def body(t):
-            t = p.text(title, LM + 20, t - 16, PW - 40, 'Helvetica-Bold', z, z * 1.25, white, 'center')
+            t -= 16
+            for l in lines: t = p.text(l, LM + 20, t, PW - 40, 'Helvetica-Bold', z, z * 1.25, white, 'center')
             return p.text(sub, LM + 20, t - 2, PW - 40, z=10, lead=14, col=HexColor('#d9e2f2'), align='center') - 14
         p.fill(LM, y, PW, p.measure(body), p.accent, 6)
         return body(y)

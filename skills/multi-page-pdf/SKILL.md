@@ -10,10 +10,27 @@ Build flowing documents with tables that stay on the page.
 
 Progress:
 - [ ] 1. Plan sections, each with a job no other section does
-- [ ] 2. Copy the helpers
-- [ ] 3. Validate every table before building
-- [ ] 4. Build
-- [ ] 5. Run the checks and inspect every page
+- [ ] 2. Pass the McKinsey gate
+- [ ] 3. Copy the helpers
+- [ ] 4. Validate every table before building
+- [ ] 5. Build
+- [ ] 6. Run the checks and inspect every page
+
+## McKinsey gate
+
+Apply these to the outline, before any layout work. They matter most in reports and recommendations.
+
+- **One governing message:** one conclusion for the whole document, stated in one sentence near the top of page 1.
+- **Answer first:** conclusion, then support, then implications, in the document and inside each section.
+- **One message per section:** if a section makes two points, split it. If two sections make the same point, cut one.
+- **Titles that state the insight:** every section title answers "so what," not "what is." "Costs" fails. "Rework drives most of the cost" passes. Test: can the reader act on or disagree with it?
+- **At most 8 content elements per page:** each card, table, bullet group, image, or callout counts as one. A long table counts once.
+- **Clear type order:** title, section titles, body, footnote, with no inversions.
+- **One frame:** the same reader and purpose throughout.
+
+Reference sections such as glossaries, appendices, and lookup tables may keep plain labels, because readers search for them by name. If the user supplies fixed headings or asks for their content unchanged, keep them and say which checks you skipped.
+
+Reading titles in order should tell the story. Show `MCKINSEY GATE: PASS or FAIL` with the governing message and any fixes. Do not build on FAIL. After 2 revision rounds, show the user the conflict and ask.
 
 ## Helpers
 
