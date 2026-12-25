@@ -10,15 +10,15 @@ Build flowing documents with tables that stay on the page.
 
 Progress:
 - [ ] 1. Plan sections, each with a job no other section does
-- [ ] 2. Pass the McKinsey gate
+- [ ] 2. Pass the document standard
 - [ ] 3. Copy the helpers
 - [ ] 4. Validate every table before building
 - [ ] 5. Build
 - [ ] 6. Run the checks and inspect every page
 
-## McKinsey gate
+## Document standard
 
-Apply these to the outline, before any layout work. They matter most in reports and recommendations.
+This applies to every document, without being asked. Check the outline before any layout work.
 
 - **One governing message:** one conclusion for the whole document, stated in one sentence near the top of page 1.
 - **Answer first:** conclusion, then support, then implications, in the document and inside each section.
@@ -30,7 +30,7 @@ Apply these to the outline, before any layout work. They matter most in reports 
 
 Reference sections such as glossaries, appendices, and lookup tables may keep plain labels, because readers search for them by name. If the user supplies fixed headings or asks for their content unchanged, keep them and say which checks you skipped.
 
-Reading titles in order should tell the story. Show `MCKINSEY GATE: PASS or FAIL` with the governing message and any fixes. Do not build on FAIL. After 2 revision rounds, show the user the conflict and ask.
+Reading titles in order should tell the story. Show `DOCUMENT STANDARD: PASS or FAIL` with the governing message and any fixes. Do not build on FAIL. After 2 revision rounds, show the user the conflict and ask.
 
 ## Helpers
 

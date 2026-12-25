@@ -14,7 +14,7 @@ Progress:
 - [ ] 3. Detect the format
 - [ ] 4. Extract slides if needed
 - [ ] 5. Translate the content
-- [ ] 6. Pass the McKinsey gate
+- [ ] 6. Pass the guide standard
 - [ ] 7. Build with multi-page-pdf
 - [ ] 8. Run the checks and inspect every page
 
@@ -81,9 +81,9 @@ The source was made for someone else. Replace its frame.
 - Multiple audiences get one shared frame.
 - Give credit to the source author by name and link.
 
-## 6. McKinsey gate
+## 6. Guide standard
 
-Do not build until every check passes.
+This applies to every guide, without being asked. Do not build until every check passes.
 
 - **One governing message:** the lecture's main takeaway for this reader, in one sentence near the top of page 1.
 - **Answer first:** each section opens with its takeaway, then the explanation and examples.
@@ -94,11 +94,11 @@ Do not build until every check passes.
 
 Never change a definition, or state a claim the lecture did not make, to get a stronger title. Glossaries and slide captions may keep plain labels.
 
-Show `MCKINSEY GATE: PASS or FAIL` with the governing message and any fixes. After 2 revision rounds, show the user the conflict and ask.
+Show `GUIDE STANDARD: PASS or FAIL` with the governing message and any fixes. After 2 revision rounds, show the user the conflict and ask.
 
 ## 7. Build
 
-Load `multi-page-pdf` and follow it. Use its helpers, validation, and stop rules. The gate above replaces the one in that skill, so do not run both.
+Load `multi-page-pdf` and follow it. Use its helpers, validation, and stop rules. The guide standard above replaces the document standard in that skill, so do not run both.
 
 - Slide image: 6.5 inches wide at 16:9 is about 3.66 inches tall. Keep each slide section in `KeepTogether`.
 - Use `<b>` for key terms in commentary.

@@ -37,7 +37,7 @@ class Page:
 def hero(title, sub):
     def sec(p, y):
         # Fit the size that is actually drawn: p.text multiplies by the page scale p.k, so divide it back out.
-        # 41 leaves 1pt spare for rounding. 18pt is the smallest headline the McKinsey gate allows.
+        # 41 leaves 1pt spare for rounding. 18pt is the smallest headline the page standard allows.
         # One line if it fits, otherwise two balanced lines so no word is left alone.
         ws = title.split()
         two = min(([' '.join(ws[:i]), ' '.join(ws[i:])] for i in range(1, len(ws))),

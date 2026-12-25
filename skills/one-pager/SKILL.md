@@ -13,7 +13,7 @@ Progress:
 - [ ] 2. Research the source
 - [ ] 3. Write the Reader Brief
 - [ ] 4. Translate the content
-- [ ] 5. Pass the McKinsey gate
+- [ ] 5. Pass the page standard
 - [ ] 6. Build with the engine
 - [ ] 7. Run the checks and inspect the image
 
@@ -58,9 +58,9 @@ The source was made for someone else. Replace its frame.
 - Multiple audiences get one shared frame.
 - Give credit to the source author by name and link.
 
-## 5. McKinsey gate
+## 5. Page standard
 
-Do not build until every check passes. Revise the content, not the checklist.
+This applies to every one-pager, without being asked. Do not build until every check passes. Revise the content, not the checklist.
 
 - **One governing message:** one conclusion, 12 words or fewer, in the headline.
 - **Answer first:** conclusion, then support, then implications.
@@ -81,12 +81,12 @@ Do not build until every check passes. Revise the content, not the checklist.
 Show the result before building:
 
 ```
-MCKINSEY GATE: PASS or FAIL
+PAGE STANDARD: PASS or FAIL
 Governing message: "[the one conclusion]"
 Blocking issues: [check]: [problem] -> [correction], or none
 ```
 
-On FAIL, correct the content and run the gate again. Run at most 2 revision rounds. If a check still fails, show the user the conflict and ask.
+On FAIL, correct the content and run the checks again. Run at most 2 revision rounds. If a check still fails, show the user the conflict and ask.
 
 ## 6. Build with the engine
 
@@ -136,4 +136,4 @@ It checks the page count and that every word is on the page, then saves a PNG. L
 
 ## Report
 
-Give the file, gate result, governing message, audience, intent, what was reframed or cut, page count, and fill percentage.
+Give the file, standard result, governing message, audience, intent, what was reframed or cut, page count, and fill percentage.
