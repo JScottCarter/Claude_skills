@@ -3,7 +3,7 @@ name: doc-geometry
 description: >
   Derive page layout geometry for a one-page PDF: section architecture,
   Y-cursor plan, Geometry Spec output. Calls doc-measure for all height
-  calculations. Enforces McKinsey compliance (governing message, action
+  calculations. Enforces executive standards (governing message, action
   titles, ≤8 elements). Called by one-pager after audience-translation.
   Do not estimate heights — always compute in Python.
 ---
@@ -34,7 +34,7 @@ y_start = 762pt
 
 **Hard limit: ≤ 8 content elements.** Cut lowest-weight items first.
 
-## Step 2 — McKinsey Compliance
+## Step 2 — Executive Standards
 
 ```
 [ ] Hero title: governing insight in ≤12 words — conclusion, not topic
@@ -73,7 +73,7 @@ Governing message: "[≤12-word conclusion]"
 SECTIONS: [type / height / content fields per section]
 Y-CURSOR PLAN: [start → each section → final y | clearance | OK/TIGHT]
 STRING VERIFICATION TABLE: [all PASS]
-MCKINSEY QA: [call mckinsey-qa — must PASS before render]
+QUALITY CHECK: [run the quality check — must PASS before render]
 READY FOR RENDER: YES / NO
 ```
 

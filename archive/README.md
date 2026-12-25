@@ -5,7 +5,6 @@ The first version of this collection. These are kept for reference and are not i
 | Archived skill | Replaced by |
 |---|---|
 | `audience-analysis`, `audience-translation` | `one-pager` and `lecture-study-guide`, audience and translation steps |
-| `mckinsey-qa` | The built-in standards in `one-pager`, `multi-page-pdf`, and `lecture-study-guide` |
 | `doc-geometry`, `document-geometry`, `doc-measure` | `one-pager`, `scripts/onepage.py` measures while it draws |
 | `canvas-render`, `pdf-canvas-render`, `canvas-helpers`, `canvas-rules`, `canvas-sections` | `one-pager`, `scripts/onepage.py` |
 | `platypus-pdf`, `platypus-cards`, `reportlab-platypus` | `multi-page-pdf` |
