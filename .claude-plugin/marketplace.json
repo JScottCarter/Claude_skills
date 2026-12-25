@@ -1,0 +1,12 @@
+{
+  "name": "jscottcarter-skills",
+  "owner": { "name": "JScottCarter" },
+  "description": "Document and study skills for Claude.",
+  "plugins": [
+    {
+      "name": "document-skills-jsc",
+      "source": "./",
+      "description": "Turn source content into one-pagers, multi-page PDFs, and study guides, and convert files without losing content."
+    }
+  ]
+}

@@ -242,4 +242,68 @@ SECTIONS (draw order):
      col_xs: [X, X, X]        <-- x-positions for each column
      row_hs: [Xpt, Xpt]       <-- height per row
      rows:
-      
+       row 1: [("Term1", "Defn1"), ("Term2", "Defn2"), ("Term3", "Defn3")]
+       row 2: [("Term4", "Defn4"), ("Term5", "Defn5"), ("Term6", "Defn6")]
+
+  4. steps
+     step_width: Xpt  |  step_height: Xpt
+     pad_top: Xpt
+     gap: Xpt
+     steps:
+       1 | label: "STEP 1" | label_gap: Xpt | title: "[text]" | body: "[text]"
+       2 | label: "STEP 2" | label_gap: Xpt | title: "[text]" | body: "[text]"
+       3 | label: "STEP 3" | label_gap: Xpt | title: "[text]" | body: "[text]"
+
+  5. quote-bar
+     height: Xpt
+     pad_top: Xpt
+     gap: Xpt
+     label: "[text]"           <-- e.g., "THE CENTRAL INSIGHT"
+     label_gap: Xpt            <-- REQUIRED: gap between label and quote text
+     attribution: "[text]"     <-- optional
+     text: "[quote]"
+
+  6. footer
+     height: Xpt
+     left: "[text]"  |  center: "[text]"  |  right: "[text]"
+
+Y-CURSOR PLAN:
+  Start:       762pt
+  After hero:  Xpt  (gap: Xpt)
+  After two-col: Xpt  (gap: Xpt)
+  After rows:  Xpt  (gap: Xpt)
+  After steps: Xpt  (gap: Xpt)
+  After quote: Xpt  (gap: Xpt)
+  Final y:     Xpt  |  Clearance: Xpt  |  STATUS: [OK / TOO TIGHT — see note]
+
+STRING VERIFICATION TABLE:
+  [all rows — every one must show PASS]
+
+READY FOR RENDER: [YES / NO — NO if any string FAIL or y_final <= 18]
+```
+
+---
+
+## Edge Cases
+
+**Content requires more sections than will fit:**
+Cut the lowest-weight section first. Then reduce gaps. Do not reduce font sizes
+below minimums. Report what was cut and why in the Geometry Spec notes.
+
+**Chart data is not numeric:**
+Skip the chart section entirely. Replace with a second card-grid or a larger
+two-col section. Do not fabricate numbers.
+
+**A card description is too long for its budget after two rewrites:**
+Split the description into two lines explicitly in the spec. Mark it as
+`multiline: true` so the renderer calculates card_h accordingly.
+
+**User changes the audience after geometry is set:**
+Start over from audience-analysis. Do not patch geometry for a different audience
+— the section weights and content selection will be wrong.
+
+**Missing label_gap in section spec:**
+The renderer defaults to gap=4pt via draw_label's default parameter, but
+the height calculation MUST match. If you compute height assuming gap=4 but
+the renderer uses gap=6, you get either overflow or wasted space. Always
+include explicit label_gap values in every section that has labels.

@@ -73,4 +73,47 @@ c.line(x0, div, x1, div)
 
 Visual gap must be >= 6pt for a divider to clear the text on both sides.
 If `(cap_h + desc + row_gap - leading) < 6`: remove the divider line,
-rely on spacing alone, or increase row
+rely on spacing alone, or increase row_gap.
+
+## Rule 5 — Always capture draw_label return value (label-to-body spacing)
+
+**This is the #1 cause of text overlap in one-pager PDFs.**
+
+`draw_label` returns the y position where the next element should start,
+exactly like `draw_wrapped`. If you discard this return value, the label
+and body text will render at the same y position and visually collide.
+
+```python
+# WRONG — draws label, then body at same y (OVERLAP!)
+draw_label(c, "SECTION TITLE", x, cy, 'Helvetica-Bold', 7.5, AMBER)
+cy = draw_wrapped(c, body_text, x, cy, 'Helvetica', 9.5, BODY, 13.5, col_w)
+
+# WRONG — manual offset that may be too small or forgotten
+draw_label(c, "SECTION TITLE", x, cy, 'Helvetica-Bold', 7.5, AMBER)
+cy -= 10  # fragile, easy to forget
+cy = draw_wrapped(c, body_text, x, cy, 'Helvetica', 9.5, BODY, 13.5, col_w)
+
+# CORRECT — capture draw_label return, which includes font_size + gap
+cy = draw_label(c, "SECTION TITLE", x, cy, 'Helvetica-Bold', 7.5, AMBER, gap=4)
+cy = draw_wrapped(c, body_text, x, cy, 'Helvetica', 9.5, BODY, 13.5, col_w)
+```
+
+**Minimum gap values:**
+- Label above body text: gap >= 3pt (default 4pt)
+- Label above sub-label: gap >= 2pt
+- Section header label: gap >= 5pt for visual hierarchy
+
+**Pre-measurement must match:**
+When computing section heights in doc-measure, use `label_h(font_size, gap)`
+which equals `font_size + gap`. This MUST match the gap parameter passed to
+draw_label at render time.
+
+## Summary — The Five Rules
+
+| # | Rule | Violation symptom |
+|---|---|---|
+| 1 | Capture draw_wrapped return | Body text overlaps next section |
+| 2 | No fixed line-count offsets | Multi-line text overflows box |
+| 3 | Assert content fits box | Silent off-page content |
+| 4 | Divider after advancing gy | Line cuts through letterforms |
+| 5 | Capture draw_label return | Label overlaps body text |

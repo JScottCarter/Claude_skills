@@ -8,133 +8,75 @@ Skills are plain text standard operating procedures written in markdown. Each on
 
 In AI terms, when people talk about agents, they are talking about an orchestrator that chains skills like these together. The skill is the building block. The agent is the system that uses them.
 
-A good skill is less than 100 lines. Any more and it probably needs to be split.
+A good skill does one job, stays well under 500 lines, and moves code into scripts. Claude loads only the name and description at first, reads the instructions when the skill is needed, and can run a script without reading it.
 
-## How They Work Together
+## Skills in This Repo
 
-Skills compound. An orchestrator skill chains individual skills into a full pipeline. For example, the `one-pager` orchestrator runs this sequence:
+| Skill | What It Does |
+|-------|-------------|
+| `one-pager` | Turns any source content into a single-page print-ready PDF for a chosen audience |
+| `multi-page-pdf` | Builds multi-page reports, guides, and training documents with tables and cards |
+| `lecture-study-guide` | Turns a lecture video, transcript, or both into a PDF study guide. Uses `multi-page-pdf` |
+| `faithful-convert` | Converts or reformats a file without losing content, with an audit before and a report after |
+| `pdf2md` | Converts PDFs and Office files to Markdown locally. Needs [pdf2md](https://github.com/JScottCarter/pdf2md) on Windows |
+
+## How They Work
+
+Each document skill settles the audience first, cuts what does not serve that reader, builds with a tested script, then checks the result.
 
 ```
 Source Content
     |
     v
-audience-analysis --> Identifies who the document is for
+Audience and Reader Brief --> Who is this for, and what should they do next
     |
     v
-audience-translation --> Reframes content for that audience
+Translate --> Replace the source's frame, cut the rest
     |
     v
-doc-geometry --> Plans page layout and authors all text
+Build --> A bundled script measures and draws the layout
     |
     v
-mckinsey-qa --> Validates pyramid structure and messaging
-    |
-    v
-canvas-render --> Produces the final single-page PDF
+Check --> A script confirms every word is on the page, then Claude looks at the image
 ```
 
-The `lecture-study-guide` orchestrator follows a different path:
+The first version of this repo did this with a chain of small skills. Every handoff between them was a place to lose information, and the layout was measured in one skill and drawn in another, so the two could disagree. The current version keeps each job in one skill and puts the exact work in scripts. The originals are in [`archive/`](archive/README.md).
+
+## Repo Layout
 
 ```
-Lecture Video + Transcript
-    |
-    v
-lecture-frames --> Extracts and deduplicates slide images
-    |
-    v
-lecture-pdf --> Builds a multi-page study guide PDF
+skills/
+  one-pager/
+    SKILL.md        Instructions
+    scripts/        Code the skill runs
+  ...
+archive/            First-version skills, for reference only
+Example/            Sample PDFs made with the first version
+.claude-plugin/     Lets Claude Code install the repo as a plugin
 ```
-
-You do not need to prompt with every detail. You explain to Claude how each step should work once, and the orchestrator handles the sequencing.
-
-## Skills in This Repo
-
-### Orchestrators
-These skills chain other skills together into end-to-end processes.
-
-| Skill | What It Does |
-|-------|-------------|
-| `one-pager` | Converts any source content into a single-page print-ready PDF for a target audience |
-| `lecture-study-guide` | Creates a multi-page PDF study guide from a lecture video, transcript, or both |
-
-### Audience and Content
-These skills handle audience identification and content translation.
-
-| Skill | What It Does |
-|-------|-------------|
-| `audience-analysis` | Identifies the primary audience and extracts highest-signal content items |
-| `audience-translation` | Reframes content from its original frame into content for a specified target audience |
-| `mckinsey-qa` | Validates governing message, pyramid structure, and visual hierarchy before render |
-
-### Document Geometry and Layout
-These skills calculate page layout and author text content.
-
-| Skill | What It Does |
-|-------|-------------|
-| `document-geometry` | Derives page layout geometry and authors all text content for a one-pager |
-| `doc-geometry` | Derives section architecture and Y-cursor plan for single-page PDFs |
-| `doc-measure` | Explicit height formulas for every canvas PDF section type |
-
-### PDF Rendering (Canvas)
-These skills render single-page PDFs using the ReportLab canvas API.
-
-| Skill | What It Does |
-|-------|-------------|
-| `canvas-render` | Renders a verified Geometry Spec into a single-page PDF |
-| `pdf-canvas-render` | Final render step called by the one-pager orchestrator |
-| `canvas-helpers` | Drawing primitives: text measurement, tracked drawing, shape helpers |
-| `canvas-rules` | Mandatory rules for Y-cursor tracking, section assertions, divider geometry |
-| `canvas-sections` | Section renderers: hero, two-col, steps, quote-bar, repeating-row |
-
-### PDF Rendering (Platypus)
-These skills render multi-page PDFs using ReportLab's Platypus framework.
-
-| Skill | What It Does |
-|-------|-------------|
-| `platypus-pdf` | Multi-page PDF layout using SimpleDocTemplate and flowables |
-| `platypus-cards` | Card and layout patterns: numbered badges, checklist rows, multi-row grids |
-| `reportlab-platypus` | Extended Platypus patterns for study guides and reference documents |
-
-### Lecture Processing
-These skills handle video and transcript processing for study guides.
-
-| Skill | What It Does |
-|-------|-------------|
-| `lecture-frames` | Extracts and deduplicates slide frames from lecture video using ffmpeg |
-| `lecture-pdf` | Builds a multi-page study guide PDF from transcript and optional slide images |
-
-### Utility
-| Skill | What It Does |
-|-------|-------------|
-| `schedule` | Creates scheduled tasks that run on demand or on an interval |
 
 ## Installation
 
-Copy the skill folders into your Claude project's `.claude/skills/` directory. Each skill is a folder containing a `SKILL.md` file.
+**Claude Code, as a plugin:**
 
 ```
-your-project/
-  .claude/
-    skills/
-      audience-analysis/
-        SKILL.md
-      audience-translation/
-        SKILL.md
-      one-pager/
-        SKILL.md
-      ...
+/plugin marketplace add JScottCarter/Claude_skills
+/plugin install document-skills-jsc@jscottcarter-skills
 ```
+
+**Claude Code, by hand:** copy the folders you want from `skills/` into `~/.claude/skills/` for every project, or `.claude/skills/` for one project. Copy the whole folder, not only `SKILL.md`.
+
+**Claude app:** zip a skill's folder and upload it in the skills settings.
+
+If you installed the first version, remove those skills first. See [`archive/`](archive/README.md) for what replaced each one.
 
 ## Dependencies
 
-Some skills reference Anthropic-provided skills that are not included in this repo due to licensing:
+- `one-pager` and `multi-page-pdf`: Python 3, `pip install reportlab pdfplumber`
+- `lecture-study-guide`: the same, plus `pip install pillow` and [ffmpeg](https://ffmpeg.org) to extract slides from video
+- `pdf2md`: a local install of [pdf2md](https://github.com/JScottCarter/pdf2md)
 
-- `docx` -- Word document creation and manipulation
-- `pdf` -- PDF processing, merging, splitting, and forms
-- `pptx` -- PowerPoint creation and manipulation
-- `xlsx` -- Excel spreadsheet creation and analysis
-
-These are available through Anthropic's Claude services directly.
+Anthropic's own skills, such as `docx`, `pdf`, `pptx`, and `xlsx`, are not included because of their license. They are available through Claude directly.
 
 ## Portability
 

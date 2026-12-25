@@ -1,0 +1,7 @@
+{
+  "name": "document-skills-jsc",
+  "description": "Turn source content into one-pagers, multi-page PDFs, and study guides, and convert files without losing content.",
+  "version": "2.0.0",
+  "author": { "name": "JScottCarter" },
+  "repository": "https://github.com/JScottCarter/Claude_skills"
+}

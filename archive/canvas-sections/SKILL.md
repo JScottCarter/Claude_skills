@@ -105,4 +105,83 @@ def render_steps(c, y, spec, LM, PW):
         # MUST capture draw_label return for step label
         py = draw_label(c, step['label'], sx + 10, py,
                         'Helvetica-Bold', 7, ACCENT,
-                        
+                        gap=step.get('label_gap', 3))
+        # MUST capture draw_wrapped return for step title
+        py = draw_wrapped(c, step['title'], sx + 10, py,
+                          'Helvetica-Bold', 9, BODY, 13, sw - 20)
+        py -= 3  # small gap between title and body
+        py = draw_wrapped(c, step['body'], sx + 10, py,
+                          'Helvetica-Oblique', 8, SUBTLE, 12, sw - 20)
+        assert py >= (y - sh) - 1, f"Step {i+1} overflow {(y-sh)-py:.1f}pt"
+    return y - sh - spec['gap']
+```
+
+## Quote Bar
+
+**Attribution label above quote text uses draw_label return.**
+
+```python
+def render_quote(c, y, spec, LM, PW):
+    h = spec['height']
+    rounded_rect(c, LM, y - h, PW, h, 5, NAVY)
+    qy = y - spec.get('pad_top', 13)
+    # Label centered — use draw_label and capture return (canvas-rules Rule 5)
+    lbl_font, lbl_sz = 'Helvetica-Bold', 7.5
+    lbl_w = stringWidth(spec['label'], lbl_font, lbl_sz)
+    # draw_label doesn't support centering, so draw manually + advance consistently
+    c.saveState(); c.setFont(lbl_font, lbl_sz); c.setFillColor(GOLD)
+    c.drawString(LM + (PW - lbl_w)/2, qy, spec['label']); c.restoreState()
+    qy = qy - lbl_sz - spec.get('label_gap', 6)   # same math as draw_label return
+    _y = draw_wrapped(c, spec['text'], LM + 16, qy,
+                      'Helvetica-BoldOblique', 9.5, WHITE, 14, PW - 32, align='center')
+    assert _y >= (y - h) - 1, f"Quote overflow {(y-h)-_y:.1f}pt"
+    return y - h - spec['gap']
+```
+
+## Repeating-Row (Glossary / Data Table)
+
+**Term label to definition spacing uses draw_label return.**
+
+```python
+def render_repeating_rows(c, y, spec, LM, PW):
+    h = spec['height']
+    pad_top = spec.get('pad_top', 10)
+    pad_bot = spec.get('pad_bot', 8)
+
+    # Section header
+    gy = y - pad_top
+    gy = draw_label(c, spec['header'], LM, gy,
+                    'Helvetica-Bold', spec.get('header_sz', 10), NAVY,
+                    gap=spec.get('header_gap', 6))
+
+    col_gap = spec.get('col_gap', 14)
+    col_w = (PW - col_gap) / 2
+    inner_w = col_w - 12  # padding
+
+    for r, row in enumerate(spec['rows']):
+        left, right = row
+        col_end_ys = []
+        for side_i, (term, defn) in enumerate([(left['term'], left['defn']),
+                                                 (right['term'], right['defn'])]):
+            cx = LM + side_i * (col_w + col_gap)
+            ty = draw_label(c, term, cx, gy, 'Helvetica-Bold',
+                            spec.get('term_sz', 8), AMBER,
+                            gap=spec.get('term_gap', 3))
+            ty = draw_wrapped(c, defn, cx, ty, 'Helvetica',
+                              spec.get('body_sz', 9.5), BODY,
+                              spec.get('body_leading', 13.5), inner_w)
+            col_end_ys.append(ty)
+
+        gy -= spec['row_heights'][r]
+
+        # Divider between rows (not after last)
+        if r < len(spec['rows']) - 1:
+            div_y = divider_y(min(col_end_ys), gy,
+                              spec.get('body_leading', 13.5),
+                              spec.get('body_sz', 9.5))
+            c.saveState(); c.setStrokeColor(DIVIDER); c.setLineWidth(0.5)
+            c.line(LM, div_y, LM + PW, div_y); c.restoreState()
+
+    assert gy >= (y - h) - 1, f"Repeating-rows overflow {(y-h)-gy:.1f}pt"
+    return y - h - spec['gap']
+```

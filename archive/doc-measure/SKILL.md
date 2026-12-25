@@ -72,3 +72,61 @@ h_hero, hero_sz = hero_h(headline, subline, PW)
 
 # Two-column — ALWAYS max(left, right), never assume equal
 def col_h(label_sz, bodies, body_font, body_sz, body_leading,
+          col_inner_w, label_gap, body_gaps, pad_top, pad_bot):
+    h = pad_top + label_sz + label_gap
+    for body, bg in zip(bodies, body_gaps):
+        h += text_h(body, body_font, body_sz, body_leading, col_inner_w) + bg
+    return h + pad_bot
+h_two_col = max(col_h(left_args), col_h(right_args))
+
+# Card-grid
+def card_h(title, body, t_font, t_sz, b_font, b_sz, b_lead, inner_w, pad):
+    return pad + t_sz + 4 + text_h(body, b_font, b_sz, b_lead, inner_w) + pad
+h_card_row = max(card_h(c) for c in row_cards)
+
+# Steps
+def step_h(body, b_font, b_sz, b_lead, inner_w, t_sz, pad_t, pad_b):
+    return 4 + pad_t + 9 + 3 + t_sz + 5 + text_h(body, b_font, b_sz, b_lead, inner_w) + pad_b
+h_steps = max(step_h(s) for s in steps)
+
+# Repeating-row section (glossary / data table)
+def row_h(defn, lbl_sz, lbl_gap, b_font, b_sz, b_lead, col_inner_w, row_gap):
+    return lbl_sz + lbl_gap + text_h(defn, b_font, b_sz, b_lead, col_inner_w) + row_gap
+row_heights = [max(row_h(*TERMS[r*2], ...), row_h(*TERMS[r*2+1], ...))
+               for r in range(n_rows)]
+h_section = pad_top + header_h + sum(row_heights) + pad_bot
+
+# Quote-bar / footer
+h_quote  = pad_top + text_h(text, font, sz, lead, PW - 32) + pad_bot
+h_footer = font_size + 2 * pad
+```
+
+## Character Budget
+
+```python
+budget = int(available_width / (font_size * 0.55))   # Helvetica approx
+# Exact check (required for every string)
+fits = stringWidth(text, font_name, font_size) <= available_width
+```
+
+## String Verification Table
+
+Every string in the Geometry Spec must appear here with PASS before render.
+For wrapped text: verify each individual wrapped line. For single-line: verify full string.
+
+**BUGFIX note:** The hero headline must now be verified at its **resolved** font
+size (from `hero_font_size()`), not at a hardcoded 20pt. If the headline was
+auto-scaled, the verification row should reflect the actual size used.
+
+```
+Container     | Text         | Font Size | Width_pt | Budget_pt | Result
+hero headline | [text]       | [resolved]|   Xpt    |  PW-40    | PASS / FAIL
+```
+
+## Y-Cursor Plan
+
+```
+y = 762 - h_s1 - g1 - h_s2 - g2 - ... = y_final
+y_final > 18pt required
+Overflow fix order: cut section → shorten text → reduce gaps (min 8pt)
+```

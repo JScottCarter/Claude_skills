@@ -91,4 +91,33 @@ def draw_label(c, text, x, y, font, size, color, gap=4):
 ## Shapes
 
 ```python
-def rounded_rect(c, x, y, w, h, r, fill, stroke=No
+def rounded_rect(c, x, y, w, h, r, fill, stroke=None, sw=0.5):
+    c.saveState(); c.setFillColor(fill)
+    if stroke: c.setStrokeColor(stroke); c.setLineWidth(sw)
+    else: c.setStrokeColor(fill); c.setLineWidth(0)
+    c.roundRect(x, y, w, h, r, fill=1, stroke=1 if stroke else 0)
+    c.restoreState()
+
+def accent_bar(c, x, y_top, w, h=4, color=None):
+    """Solid accent stripe at the top edge of a card."""
+    c.saveState(); c.setFillColor(color)
+    c.rect(x, y_top - h, w, h, fill=1, stroke=0)
+    c.restoreState()
+```
+
+## Section Height Formulas
+
+```
+# Label height — always use label_h() or (font_size + gap)
+lbl_h = font_size + gap          # e.g. 7.5 + 4 = 11.5pt
+
+# Two-column section — always use max, never assume equal
+col_h     = pad_top + label_h(label_sz, gap) + sum(text_h(body,...) + body_gap) + pad_bot
+two_col_h = max(left_col_h, right_col_h)
+
+# Repeating-row section (glossary, data table)
+row_h     = label_h(label_sz, label_gap) + text_h(defn,...) + row_gap
+section_h = pad_top + header_h + sum(row_h per row) + pad_bot
+```
+
+Compute all heights in Python before drawing. Never estimate line counts.

@@ -259,4 +259,138 @@ def render_card_grid(c, y, spec, LM, PW):
             rounded_rect(c, cx, cy_card, card_w, card_h, 4, HexColor(card['color']))
             # Card label — MUST capture return
             inner_y = draw_label(c, card['name'], cx + 10, y - 10,
-                                 'Helvet
+                                 'Helvetica-Bold', 9, WHITE, gap=4)
+            # Card body
+            draw_wrapped(c, card['description'], cx + 10, inner_y,
+                         'Helvetica', 8, WHITE, 11, card_w - 20)
+        y -= card_h + gap
+
+    return y - spec.get('after_gap', 0)
+```
+
+**steps:**
+```python
+def render_steps(c, y, spec, LM, PW):
+    step_w = spec['step_width']
+    step_h = spec['step_height']
+    gap_x  = (PW - len(spec['steps']) * step_w) / (len(spec['steps']) - 1)
+
+    for i, step in enumerate(spec['steps']):
+        sx = LM + i * (step_w + gap_x)
+        sy = y - step_h
+        rounded_rect(c, sx, sy, step_w, step_h, 4, SLATE,
+                     stroke_color=HexColor('#dde3f0'), stroke_width=0.5)
+        # Amber accent bar at top
+        accent_bar(c, sx, y, step_w, 4, AMBER)
+        py = y - 4 - spec.get('pad_top', 8)
+        # Step label (e.g., "STEP 1") — MUST capture return
+        py = draw_label(c, step['label'], sx + 10, py,
+                        'Helvetica-Bold', 7, AMBER,
+                        gap=step.get('label_gap', 3))
+        # Step title — MUST capture return
+        py = draw_wrapped(c, step['title'], sx + 10, py,
+                          'Helvetica-Bold', 9, BODY, 13, step_w - 20)
+        py -= 3
+        # Step body
+        py = draw_wrapped(c, step['body'], sx + 10, py,
+                          'Helvetica-Oblique', 8, SUBTLE, 12, step_w - 20)
+    return y - step_h - spec['gap']
+```
+
+**quote-bar:**
+
+Includes label (e.g., "THE CENTRAL INSIGHT") with proper spacing before quote text.
+
+```python
+def render_quote(c, y, spec, LM, PW):
+    h = spec['height']
+    rounded_rect(c, LM, y - h, PW, h, 5, INDIGO)
+    qy = y - spec.get('pad_top', 13)
+    # Label centered — draw manually (centering) + advance consistently with draw_label math
+    if 'label' in spec:
+        lbl_font, lbl_sz = 'Helvetica-Bold', 7.5
+        lbl_w = stringWidth(spec['label'], lbl_font, lbl_sz)
+        c.saveState(); c.setFont(lbl_font, lbl_sz); set_fill(c, AMBER)
+        c.drawString(LM + (PW - lbl_w)/2, qy, spec['label']); c.restoreState()
+        qy = qy - lbl_sz - spec.get('label_gap', 6)  # same math as draw_label return
+    # Attribution line (if present, smaller text above main quote)
+    if 'attribution' in spec:
+        attr_font, attr_sz = 'Helvetica', 7
+        attr_w = stringWidth(spec['attribution'], attr_font, attr_sz)
+        c.saveState(); c.setFont(attr_font, attr_sz); set_fill(c, SUBLINE)
+        c.drawString(LM + (PW - attr_w)/2, qy, spec['attribution']); c.restoreState()
+        qy -= attr_sz + 4
+    # Main quote text
+    draw_wrapped(c, spec['text'], LM + 16, qy,
+                 'Helvetica-BoldOblique', 10, WHITE, 14, PW - 32, align='center')
+    return y - h - spec['gap']
+```
+
+### Draw Sequence
+
+```python
+y = H - TOP_MARGIN   # 762pt
+
+for section in spec['sections']:
+    renderer = RENDERERS[section['type']]
+    y = renderer(c, y, section, LM, PW)
+
+# Footer
+render_footer(c, BOTTOM_MARGIN, spec['footer'], LM, RM)
+
+print(f"Final y: {y:.1f}pt | Clearance: {y - BOTTOM_MARGIN:.1f}pt")
+c.save()
+```
+
+### Post-Draw Verification
+
+Always verify after saving. Report result clearly.
+
+```python
+from pypdf import PdfReader
+r = PdfReader(output_path)
+page_count = len(r.pages)
+
+if page_count != 1:
+    print(f"ERROR: Expected 1 page, got {page_count}. "
+          f"Return to document-geometry — y-cursor plan was incorrect.")
+else:
+    print(f"VERIFIED: {output_path} — 1 page — clearance {y - BOTTOM_MARGIN:.1f}pt")
+```
+
+---
+
+## Color System
+
+Define colors at the top of the render script. Do not hardcode hex values inline.
+
+```python
+NAVY      = HexColor('#0f1f3d')   # hero backgrounds, section headers
+INDIGO    = HexColor('#1a3269')   # quote bar
+AMBER     = HexColor('#e8960c')   # section labels, accents
+SLATE     = HexColor('#f2f5fb')   # panel backgrounds, step cards
+WHITE     = white
+LIGHT_TXT = HexColor('#4a5568')   # body text
+BODY      = HexColor('#2a2a2a')   # primary body text
+SUBTLE    = HexColor('#5a6a7a')   # secondary text, definitions
+STEEL     = HexColor('#6b7fa3')   # footer text, dividers
+SUBLINE   = HexColor('#b8c8f0')   # hero subline text
+RED_LT    = HexColor('#fdecea')   # contrast table bad header
+GREEN_LT  = HexColor('#e6f4ec')   # contrast table good header
+DARK_RED  = HexColor('#9b2226')   # contrast table bad text
+DARK_GRN  = HexColor('#1a5c34')   # contrast table good text
+DIVIDER   = HexColor('#c8d8e8')   # separator lines
+```
+
+---
+
+## What This Skill Does Not Do
+
+- Does not make layout decisions — all geometry comes from the spec
+- Does not rewrite text — all strings arrive pre-verified PASS
+- Does not calculate heights — all heights arrive pre-calculated
+- Does not use Platypus, story lists, or SimpleDocTemplate
+- Does not produce multi-page output under any circumstances
+
+If the spec is incomplete or contains FAIL strings: return it to document-geometry.
+Do not attempt to fix layout problems during rendering.
